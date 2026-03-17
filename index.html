@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <title>Cycle Tracker</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+   </head>
+   <body class="bg-gray-100 min-h-screen flex items-center justify-center">
+      <div id="app" class="w-full max-w-md bg-white p-6 rounded-xl shadow">
+         <h1 class="text-2xl font-semibold text-center mb-6">Cycle Tracker</h1>
+         <!-- PIN SETUP -->
+         <div id="setupPin" class="hidden">
+            <p class="text-gray-600 mb-2">Create a PIN</p>
+            <input id="newPin" type="password" class="w-full border p-2 rounded mb-3">
+            <button onclick="savePin()" class="w-full bg-black text-white p-2 rounded">Save PIN</button>
+         </div>
+         <!-- LOGIN -->
+         <div id="loginPin" class="hidden">
+            <p class="text-gray-600 mb-2">Enter PIN</p>
+            <input id="loginInput" type="password" class="w-full border p-2 rounded mb-3">
+            <button onclick="checkPin()" class="w-full bg-black text-white p-2 rounded">Unlock</button>
+            <p id="error" class="text-red-500 text-sm mt-2"></p>
+         </div>
+         <!-- DASHBOARD -->
+         <div id="dashboard" class="hidden">
+            <div class="mb-4">
+               <label class="block text-sm mb-1">Period Start</label>
+               <input id="startDate" type="date" class="w-full border p-2 rounded">
+            </div>
+            <div class="mb-4">
+               <label class="block text-sm mb-1">Period End</label>
+               <input id="endDate" type="date" class="w-full border p-2 rounded">
+            </div>
+            <button onclick="addRecord()" class="w-full bg-black text-white p-2 rounded mb-6">
+            Add Record
+            </button>
+            <div class="mb-4">
+               <h2 class="font-semibold mb-2">Prediction</h2>
+               <p id="prediction" class="text-gray-700"></p>
+            </div>
+            <div>
+               <h2 class="font-semibold mb-2">Records</h2>
+               <ul id="records" class="space-y-2"></ul>
+            </div>
+         </div>
+      </div>
+      <script>
+         const setupDiv = document.getElementById("setupPin")
+         const loginDiv = document.getElementById("loginPin")
+         const dashboard = document.getElementById("dashboard")
+         
+         // check pin existence
+         if(localStorage.getItem("pin")){
+         loginDiv.classList.remove("hidden")
+         }else{
+         setupDiv.classList.remove("hidden")
+         }
+         
+         // save pin
+         function savePin(){
+         let pin=document.getElementById("newPin").value
+         localStorage.setItem("pin",pin)
+         location.reload()
+         }
+         
+         // check pin
+         function checkPin(){
+         let pin=document.getElementById("loginInput").value
+         let saved=localStorage.getItem("pin")
+         
+         if(pin===saved){
+         loginDiv.classList.add("hidden")
+         dashboard.classList.remove("hidden")
+         loadRecords()
+         }else{
+         document.getElementById("error").innerText="Wrong PIN"
+         }
+         }
+         
+         // records
+         function getRecords(){
+         return JSON.parse(localStorage.getItem("cycles")||"[]")
+         }
+         
+         function saveRecords(data){
+         localStorage.setItem("cycles",JSON.stringify(data))
+         }
+         
+         // add record
+         function addRecord(){
+         
+         let start=document.getElementById("startDate").value
+         let end=document.getElementById("endDate").value
+         
+         if(!start||!end)return
+         
+         let data=getRecords()
+         
+         data.push({start,end})
+         
+         saveRecords(data)
+         
+         loadRecords()
+         
+         document.getElementById("startDate").value=""
+         document.getElementById("endDate").value=""
+         }
+         
+         // load records
+         function loadRecords(){
+         
+         let list=document.getElementById("records")
+         list.innerHTML=""
+         
+         let data=getRecords()
+         
+         data.forEach((r,i)=>{
+         let li=document.createElement("li")
+         li.className="border p-2 rounded"
+         li.innerText="Start: "+r.start+" | End: "+r.end
+         list.appendChild(li)
+         })
+         
+         predictNext()
+         }
+         
+         // prediction
+         function predictNext(){
+         
+         let data=getRecords()
+         
+         if(data.length<1)return
+         
+         let last=data[data.length-1]
+         
+         let date=new Date(last.start)
+         date.setDate(date.getDate()+28)
+         
+         document.getElementById("prediction").innerText=
+         "Next expected period: "+date.toISOString().split("T")[0]
+         }
+         
+      </script>
+   </body>
+</html>
