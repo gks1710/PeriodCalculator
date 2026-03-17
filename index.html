@@ -1,145 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
-   <head>
-      <meta charset="UTF-8">
-      <title>Cycle Tracker</title>
-      <script src="https://cdn.tailwindcss.com"></script>
-   </head>
-   <body class="bg-gray-100 min-h-screen flex items-center justify-center">
-      <div id="app" class="w-full max-w-md bg-white p-6 rounded-xl shadow">
-         <h1 class="text-2xl font-semibold text-center mb-6">Cycle Tracker</h1>
-         <!-- PIN SETUP -->
-         <div id="setupPin" class="hidden">
-            <p class="text-gray-600 mb-2">Create a PIN</p>
-            <input id="newPin" type="password" class="w-full border p-2 rounded mb-3">
-            <button onclick="savePin()" class="w-full bg-black text-white p-2 rounded">Save PIN</button>
-         </div>
-         <!-- LOGIN -->
-         <div id="loginPin" class="hidden">
-            <p class="text-gray-600 mb-2">Enter PIN</p>
-            <input id="loginInput" type="password" class="w-full border p-2 rounded mb-3">
-            <button onclick="checkPin()" class="w-full bg-black text-white p-2 rounded">Unlock</button>
-            <p id="error" class="text-red-500 text-sm mt-2"></p>
-         </div>
-         <!-- DASHBOARD -->
-         <div id="dashboard" class="hidden">
-            <div class="mb-4">
-               <label class="block text-sm mb-1">Period Start</label>
-               <input id="startDate" type="date" class="w-full border p-2 rounded">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowState | Healthcare Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .record-card { transition: all 0.2s ease-in-out; }
+        .record-card:hover { transform: translateY(-2px); border-color: #6366f1; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 flex flex-col items-center">
+    
+    <div id="app" class="w-full max-w-6xl">
+        <div id="authSection" class="max-w-md mx-auto bg-white p-10 rounded-3xl shadow-xl border border-slate-100 mb-10">
+            <div id="loginMode" class="hidden">
+                <h2 class="text-2xl font-extrabold text-center mb-6 text-slate-800">Welcome Back</h2>
+                <input id="loginInput" type="password" maxlength="4"
+                    class="w-full border-2 border-slate-100 p-4 rounded-2xl mb-6 text-center text-3xl tracking-[1em] outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                    placeholder="****">
+                <button onclick="checkPin()" class="w-full bg-slate-900 hover:bg-black text-white p-4 rounded-2xl font-bold text-lg shadow-lg active:scale-[0.98] transition-all">
+                    Unlock Dashboard
+                </button>
             </div>
-            <div class="mb-4">
-               <label class="block text-sm mb-1">Period End</label>
-               <input id="endDate" type="date" class="w-full border p-2 rounded">
+            <div id="setupMode" class="hidden">
+                <h2 class="text-2xl font-extrabold text-center mb-2 text-slate-800">Secure Your Data</h2>
+                <p class="text-slate-500 text-center mb-6 text-sm">Create a 4-digit PIN to keep your records private.</p>
+                <input id="newPin" type="password" maxlength="4"
+                    class="w-full border-2 border-slate-100 p-4 rounded-2xl mb-6 text-center text-3xl tracking-[1em] outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                    placeholder="0000">
+                <button onclick="savePin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-2xl font-bold text-lg shadow-lg active:scale-[0.98] transition-all">
+                    Set Secure PIN
+                </button>
             </div>
-            <button onclick="addRecord()" class="w-full bg-black text-white p-2 rounded mb-6">
-            Add Record
-            </button>
-            <div class="mb-4">
-               <h2 class="font-semibold mb-2">Prediction</h2>
-               <p id="prediction" class="text-gray-700"></p>
+        </div>
+
+        <div id="dashboard" class="hidden animate-in fade-in duration-500">
+            <header class="flex justify-between items-center mb-10 pb-6 border-b border-slate-200">
+                <div>
+                    <h1 class="text-4xl font-black text-slate-900 tracking-tight">FlowState</h1>
+                    <p class="text-slate-500 font-medium italic">Advanced Cycle Analytics</p>
+                </div>
+                <button onclick="location.reload()" class="px-5 py-2 bg-rose-50 text-rose-600 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-rose-100 transition-colors">
+                    Lock Session
+                </button>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                
+                <div class="lg:col-span-7 space-y-8">
+                    
+                    <section>
+                        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Cycle Predictions</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-indigo-600 p-7 rounded-3xl text-white shadow-xl shadow-indigo-200">
+                                <span class="text-[11px] font-bold uppercase opacity-70 tracking-wider">Next 3 Cycles</span>
+                                <div id="pred1" class="text-lg font-bold mt-3 leading-relaxed">Calculating...</div>
+                            </div>
+                            <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                                <span class="text-[11px] font-bold uppercase text-slate-400 tracking-wider">Following 3 Cycles</span>
+                                <div id="pred2" class="text-lg font-bold text-slate-700 mt-3 leading-relaxed">--</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm sticky top-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-sm font-black text-slate-800 uppercase tracking-widest">Update Records</h3>
+                            <span class="bg-indigo-50 text-indigo-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase">New Entry</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Period Start</label>
+                                <input id="startDate" type="date"
+                                    class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Period End</label>
+                                <input id="endDate" type="date"
+                                    class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all">
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3 bg-amber-50 p-4 rounded-2xl mb-8">
+                            <span class="text-lg">💡</span>
+                            <p class="text-xs text-amber-700 leading-relaxed font-medium">
+                                Keep your analytics accurate! For past cycles, please include both start and end dates.
+                            </p>
+                        </div>
+
+                        <button onclick="saveRecord()"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black p-5 rounded-2xl shadow-lg shadow-indigo-100 active:scale-[0.99] transition-all">
+                            Save to Analytics
+                        </button>
+                    </section>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Historical Logs</h3>
+                    <div id="historyContainer" class="space-y-6">
+                        </div>
+                </div>
+
             </div>
-            <div>
-               <h2 class="font-semibold mb-2">Records</h2>
-               <ul id="records" class="space-y-2"></ul>
-            </div>
-         </div>
-      </div>
-      <script>
-         const setupDiv = document.getElementById("setupPin")
-         const loginDiv = document.getElementById("loginPin")
-         const dashboard = document.getElementById("dashboard")
-         
-         // check pin existence
-         if(localStorage.getItem("pin")){
-         loginDiv.classList.remove("hidden")
-         }else{
-         setupDiv.classList.remove("hidden")
-         }
-         
-         // save pin
-         function savePin(){
-         let pin=document.getElementById("newPin").value
-         localStorage.setItem("pin",pin)
-         location.reload()
-         }
-         
-         // check pin
-         function checkPin(){
-         let pin=document.getElementById("loginInput").value
-         let saved=localStorage.getItem("pin")
-         
-         if(pin===saved){
-         loginDiv.classList.add("hidden")
-         dashboard.classList.remove("hidden")
-         loadRecords()
-         }else{
-         document.getElementById("error").innerText="Wrong PIN"
-         }
-         }
-         
-         // records
-         function getRecords(){
-         return JSON.parse(localStorage.getItem("cycles")||"[]")
-         }
-         
-         function saveRecords(data){
-         localStorage.setItem("cycles",JSON.stringify(data))
-         }
-         
-         // add record
-         function addRecord(){
-         
-         let start=document.getElementById("startDate").value
-         let end=document.getElementById("endDate").value
-         
-         if(!start||!end)return
-         
-         let data=getRecords()
-         
-         data.push({start,end})
-         
-         saveRecords(data)
-         
-         loadRecords()
-         
-         document.getElementById("startDate").value=""
-         document.getElementById("endDate").value=""
-         }
-         
-         // load records
-         function loadRecords(){
-         
-         let list=document.getElementById("records")
-         list.innerHTML=""
-         
-         let data=getRecords()
-         
-         data.forEach((r,i)=>{
-         let li=document.createElement("li")
-         li.className="border p-2 rounded"
-         li.innerText="Start: "+r.start+" | End: "+r.end
-         list.appendChild(li)
-         })
-         
-         predictNext()
-         }
-         
-         // prediction
-         function predictNext(){
-         
-         let data=getRecords()
-         
-         if(data.length<1)return
-         
-         let last=data[data.length-1]
-         
-         let date=new Date(last.start)
-         date.setDate(date.getDate()+28)
-         
-         document.getElementById("prediction").innerText=
-         "Next expected period: "+date.toISOString().split("T")[0]
-         }
-         
-      </script>
-   </body>
+        </div>
+    </div>
+
+    <script>
+        // Keep your existing JavaScript logic here - it will work perfectly with the new IDs
+        const ui = {
+            auth: document.getElementById('authSection'),
+            login: document.getElementById('loginMode'),
+            setup: document.getElementById('setupMode'),
+            dash: document.getElementById('dashboard')
+        };
+        
+        window.onload = () => {
+            const pin = localStorage.getItem("pin");
+            if (!pin) ui.setup.classList.remove('hidden');
+            else ui.login.classList.remove('hidden');
+        };
+        
+        function savePin() {
+            const val = document.getElementById("newPin").value;
+            if (val.length === 4) {
+                localStorage.setItem("pin", val);
+                location.reload();
+            }
+        }
+        
+        function checkPin() {
+            if (document.getElementById("loginInput").value === localStorage.getItem("pin")) {
+                ui.auth.classList.add('hidden');
+                ui.dash.classList.remove('hidden');
+                render();
+            }
+        }
+        
+        function getCycles() {
+            return JSON.parse(localStorage.getItem("cycles") || "[]")
+                .sort((a, b) => new Date(a.start) - new Date(b.start));
+        }
+        
+        function saveRecord() {
+            const start = document.getElementById("startDate").value;
+            const end = document.getElementById("endDate").value;
+            if (!start) return alert("Start date required");
+            const startDate = new Date(start);
+            const today = new Date();
+            const isCurrentMonth = startDate.getMonth() === today.getMonth() && startDate.getFullYear() === today.getFullYear();
+            if (!isCurrentMonth && !end) return alert("End date required for past records");
+
+            let data = getCycles();
+            const index = data.findIndex(r => r.start === start);
+            if (index > -1) data[index].end = end;
+            else data.push({ start, end });
+
+            localStorage.setItem("cycles", JSON.stringify(data));
+            document.getElementById("startDate").value = "";
+            document.getElementById("endDate").value = "";
+            render();
+        }
+
+        function deleteRecord(start) {
+            if (confirm("Permanently delete this entry?")) {
+                let data = getCycles().filter(r => r.start !== start);
+                localStorage.setItem("cycles", JSON.stringify(data));
+                render();
+            }
+        }
+
+        function editRecord(start, end) {
+            document.getElementById("startDate").value = start;
+            document.getElementById("endDate").value = end || "";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function render() {
+            const container = document.getElementById("historyContainer");
+            const data = getCycles();
+            const today = new Date();
+            let html = "";
+            const groups = {};
+
+            data.slice().reverse().forEach(r => {
+                const d = new Date(r.start);
+                const year = d.getFullYear();
+                const month = d.toLocaleString('default', { month: 'long' });
+                if (!groups[year]) groups[year] = {};
+                if (!groups[year][month]) groups[year][month] = [];
+                groups[year][month].push(r);
+            });
+
+            for (const year in groups) {
+                html += `<div class="mb-8"><h4 class="text-2xl font-black text-slate-300 mb-4">${year}</h4>`;
+                for (const month in groups[year]) {
+                    html += `<div class="mb-6 ml-1 border-l-4 border-indigo-100 pl-6">
+                            <h5 class="text-[11px] font-bold text-indigo-500 uppercase tracking-widest mb-4">${month}</h5>`;
+                    groups[year][month].forEach(r => {
+                        let days = "--";
+                        if (r.start && r.end) {
+                            const diff = new Date(r.end) - new Date(r.start);
+                            days = Math.max(0, Math.ceil(diff / 86400000) + 1);
+                        }
+                        const startDate = new Date(r.start);
+                        const isCurrent = startDate.getMonth() === today.getMonth() && startDate.getFullYear() === today.getFullYear();
+                        
+                        html += `
+                        <div class="record-card bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-3 flex justify-between items-center group cursor-pointer transition-all" onclick="editRecord('${r.start}', '${r.end}')">
+                            <div class="grid grid-cols-3 gap-6 flex-1">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Start</p>
+                                    <p class="text-sm font-bold text-slate-700">${r.start}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">End</p>
+                                    <p class="text-sm font-bold text-slate-700">${r.end || (isCurrent ? 'Ongoing' : '---')}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Cycle</p>
+                                    <p class="text-sm font-black text-indigo-600">${days !== '--' ? days + 'd' : '--'}</p>
+                                </div>
+                            </div>
+                            <button onclick="event.stopPropagation(); deleteRecord('${r.start}')" class="p-2 opacity-0 group-hover:opacity-100 text-rose-300 hover:text-rose-500 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                }
+                html += `</div>`;
+            }
+            container.innerHTML = html || `<div class="text-center py-10 text-slate-400 font-medium">No records found yet.</div>`;
+            predict(data);
+        }
+
+        function predict(data) {
+            if (data.length === 0) return;
+            let avg = 28;
+            if (data.length >= 2) {
+                let gaps = [];
+                for (let i = 1; i < data.length; i++) {
+                    let d = (new Date(data[i].start) - new Date(data[i-1].start)) / 86400000;
+                    if (d > 20 && d < 45) gaps.push(d);
+                }
+                if (gaps.length) avg = gaps.reduce((a, b) => a + b) / gaps.length;
+            }
+            const lastStart = new Date(data[data.length - 1].start);
+            let predictions = [];
+            for (let i = 1; i <= 6; i++) {
+                const next = new Date(lastStart);
+                next.setDate(lastStart.getDate() + avg * i);
+                predictions.push(next);
+            }
+            const format = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            document.getElementById("pred1").innerText = `${format(predictions[0])}, ${format(predictions[1])}, ${format(predictions[2])}`;
+            document.getElementById("pred2").innerText = `${format(predictions[3])}, ${format(predictions[4])}, ${format(predictions[5])}`;
+        }
+    </script>
+</body>
 </html>
